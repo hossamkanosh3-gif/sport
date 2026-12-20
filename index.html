@@ -7,7 +7,7 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
     :root {
-      --panel: rgba(255, 255, 255, 0.78);
+      --panel: rgba(255, 255, 255, 0.80);
       --border: rgba(15, 23, 42, 0.14);
       --accent: #0284c7;
       --accent-2: #16a34a;
@@ -26,74 +26,40 @@
         linear-gradient(180deg, rgba(241, 245, 249, 0.42) 0%, rgba(226, 232, 240, 0.62) 100%),
         url("https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=1920&q=85") center/cover fixed;
       min-height: 100vh;
-      position: relative;
-    }
-    body::before {
-      content: "";
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      background: repeating-linear-gradient(
-        90deg,
-        rgba(255, 255, 255, 0.08) 0px,
-        rgba(255, 255, 255, 0.08) 2px,
-        transparent 2px,
-        transparent 96px
-      );
-      z-index: 0;
     }
     header {
       display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: space-between;
       padding: 16px 28px; border-bottom: 2px solid rgba(2, 132, 199, 0.25);
-      background: rgba(255, 255, 255, 0.86); backdrop-filter: blur(12px);
+      background: rgba(255, 255, 255, 0.88); backdrop-filter: blur(12px);
       position: sticky; top: 0; z-index: 20;
     }
     .brand { display: flex; align-items: center; gap: 12px; }
-    .pulse-dot {
-      width: 12px; height: 12px; border-radius: 50%; background: var(--muted);
-      box-shadow: 0 0 0 0 rgba(22, 163, 74, 0.6);
-    }
-    .pulse-dot.live {
-      background: var(--accent-2);
-      animation: pulseRing 1.3s infinite;
-    }
-    @keyframes pulseRing {
-      0% { box-shadow: 0 0 0 0 rgba(22, 163, 74, 0.65); }
-      70% { box-shadow: 0 0 0 11px rgba(22, 163, 74, 0); }
-      100% { box-shadow: 0 0 0 0 rgba(22, 163, 74, 0); }
-    }
-    .brand h1 { margin: 0; font-size: 1.35rem; font-weight: 900; letter-spacing: -0.02em; }
+    .pulse-dot { width: 12px; height: 12px; border-radius: 50%; background: var(--muted); }
+    .pulse-dot.connecting { background: var(--warn); }
+    .pulse-dot.live { background: var(--accent-2); box-shadow: 0 0 0 6px rgba(22, 163, 74, 0.2); }
+    .pulse-dot.error { background: var(--danger); }
+    .brand h1 { margin: 0; font-size: 1.35rem; font-weight: 900; }
     .brand span { color: var(--muted); font-size: 0.85rem; font-weight: 600; display: block; }
-    .sport-ribbon {
-      position: relative; z-index: 1;
-      max-width: 1440px; margin: 16px auto 0; padding: 0 28px;
-      display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
-    }
-    .sport-tag {
-      background: rgba(15, 23, 42, 0.82); color: #f8fafc;
-      padding: 6px 14px; border-radius: 999px; font-size: 0.78rem; font-weight: 700;
-      letter-spacing: 0.06em; text-transform: uppercase;
-      border-left: 4px solid var(--accent-2);
-    }
     .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
     select, button {
       border: 1px solid var(--border); border-radius: 11px; padding: 10px 15px;
-      font-weight: 700; cursor: pointer; background: rgba(255,255,255,0.92); color: var(--text);
-      transition: transform 0.16s ease, box-shadow 0.16s ease;
+      font-weight: 700; cursor: pointer; background: rgba(255,255,255,0.94); color: var(--text);
     }
-    button:hover { transform: translateY(-1px); box-shadow: 0 8px 18px rgba(15, 23, 42, 0.12); }
     .btn-bt { background: linear-gradient(135deg, #0284c7, #0ea5e9); color: #fff; border: none; }
     .btn-int { background: linear-gradient(135deg, #15803d, #22c55e); color: #fff; border: none; }
-    .btn-disc { background: rgba(255, 241, 242, 0.95); border-color: #fecdd3; color: var(--danger); }
-    .toast {
-      position: relative; z-index: 2;
-      margin: 12px 28px 0; padding: 11px 16px; border-radius: 12px;
-      background: rgba(255, 255, 255, 0.92); border: 1px solid rgba(2, 132, 199, 0.45);
-      color: #0369a1; font-size: 0.92rem; font-weight: 700; display: none;
+    .btn-disc { background: #fff1f2; border-color: #fecdd3; color: var(--danger); }
+    .diag-bar {
+      max-width: 1440px; margin: 14px auto 0; padding: 0 28px;
     }
-    .toast.show { display: block; }
+    .diag-inner {
+      display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
+      padding: 12px 16px; border-radius: 14px;
+      background: rgba(255, 255, 255, 0.92); border: 1px solid var(--border);
+      font-size: 0.9rem; font-weight: 700;
+    }
+    .diag-inner.ok { border-color: rgba(22, 163, 74, 0.45); color: #15803d; }
+    .diag-inner.err { border-color: rgba(220, 38, 38, 0.5); color: #b91c1c; background: #fef2f2; }
     .layout {
-      position: relative; z-index: 1;
       display: grid; grid-template-columns: 1fr 340px; gap: 20px;
       padding: 16px 28px 34px; max-width: 1440px; margin: auto;
     }
@@ -102,51 +68,26 @@
     .card {
       background: var(--panel); border: 1px solid var(--border); border-radius: 18px;
       padding: 20px; backdrop-filter: blur(10px); box-shadow: var(--shadow);
-      transition: transform 0.2s ease, border-color 0.2s ease;
     }
-    .card.active-glow { border-color: rgba(2, 132, 199, 0.48); }
     .card-title {
       font-size: 0.85rem; font-weight: 800; color: var(--muted);
       margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center;
-      text-transform: uppercase; letter-spacing: 0.05em;
+      text-transform: uppercase;
     }
-    .metric { font-size: 2.35rem; font-weight: 900; color: var(--accent); letter-spacing: -0.03em; }
+    .metric { font-size: 2.3rem; font-weight: 900; color: var(--accent); }
     .metric.max-val { color: var(--accent-2); }
-    .sensor-bar {
-      margin-top: 14px; height: 6px; border-radius: 999px; background: rgba(15, 23, 42, 0.10);
-      overflow: hidden;
-    }
-    .sensor-bar > i {
-      display: block; height: 100%; width: 0%; border-radius: 999px;
-      background: linear-gradient(90deg, var(--accent), #38bdf8);
-      transition: width 0.25s ease;
-    }
-    .sensor-bar.max-bar > i { background: linear-gradient(90deg, #16a34a, #4ade80); }
-    .badge {
-      padding: 5px 11px; border-radius: 999px; font-size: 0.74rem; font-weight: 800;
-      background: rgba(100, 116, 139, 0.16); color: var(--muted); text-transform: none;
-    }
-    .badge.ok { background: rgba(22, 163, 74, 0.18); color: #15803d; }
-    .badge.warn { background: rgba(217, 119, 6, 0.18); color: #b45309; }
-    .badge.crit { background: rgba(220, 38, 38, 0.18); color: #b91c1c; }
-    .ai-box {
-      border-left: 4px solid var(--accent);
-      background: rgba(255, 255, 255, 0.72);
-      padding: 16px 18px; border-radius: 12px; line-height: 1.7; font-size: 1rem; font-weight: 600;
-    }
-    .care-box p { margin: 0 0 9px; line-height: 1.7; color: var(--text); font-weight: 500; }
-    .care-box p:last-child { margin-bottom: 0; }
+    .badge { padding: 5px 11px; border-radius: 999px; font-size: 0.74rem; font-weight: 800; background: rgba(100,116,139,0.16); color: var(--muted); }
+    .badge.ok { background: rgba(22,163,74,0.18); color: #15803d; }
+    .badge.warn { background: rgba(217,119,6,0.18); color: #b45309; }
+    .badge.crit { background: rgba(220,38,38,0.18); color: #b91c1c; }
+    .ai-box { border-left: 4px solid var(--accent); background: rgba(255,255,255,0.75); padding: 16px; border-radius: 12px; font-weight: 600; }
     .serial-box {
-      height: 575px; overflow-y: auto; background: rgba(15, 23, 42, 0.92); border: 1px solid var(--border);
-      border-radius: 14px; padding: 14px; font-family: ui-monospace, Consolas, monospace;
-      font-size: 0.78rem; color: #38bdf8; white-space: pre-wrap; word-break: break-word;
+      height: 540px; overflow-y: auto; background: rgba(15, 23, 42, 0.94); border-radius: 14px;
+      padding: 14px; font-family: ui-monospace, Consolas, monospace; font-size: 0.78rem; color: #38bdf8; white-space: pre-wrap;
     }
     .charts { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-    canvas { max-height: 235px; }
-    @media (max-width: 980px) {
-      .layout, .grid-2, .charts { grid-template-columns: 1fr; }
-      .serial-box { height: 280px; }
-    }
+    canvas { max-height: 225px; }
+    @media (max-width: 980px) { .layout, .grid-2, .charts { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
@@ -155,11 +96,11 @@
       <div class="pulse-dot" id="liveDot"></div>
       <div>
         <h1>PulseGrid Pro</h1>
-        <span id="connStatus">Ready to Measure — Disconnected</span>
+        <span id="connStatus">IDLE — Disconnected</span>
       </div>
     </div>
     <div class="controls">
-      <select id="baudSelect" aria-label="Baud Rate">
+      <select id="baudSelect">
         <option value="115200" selected>115200 baud</option>
         <option value="9600">9600 baud</option>
       </select>
@@ -169,25 +110,23 @@
     </div>
   </header>
 
-  <div class="sport-ribbon">
-    <div class="sport-tag">Athletic Performance & Recovery Telemetry</div>
-    <div class="sport-tag" style="border-left-color: var(--accent);">Real-Time ECG & Oximetry Suite</div>
+  <div class="diag-bar">
+    <div class="diag-inner" id="diagBox">
+      <span id="diagText">Link State: Not connected. Close Arduino Serial Monitor before connecting.</span>
+      <span id="lastRx">Last RX: --</span>
+    </div>
   </div>
-
-  <div class="toast" id="toast"></div>
 
   <main class="layout">
     <div class="main-col">
       <div class="grid-2">
-        <div class="card" id="ecgCard">
+        <div class="card">
           <div class="card-title"><span>CardioPulse ECG</span><span class="badge" id="ecgBadge">READY</span></div>
           <div class="metric" id="ecgValue">Ready to Measure</div>
-          <div class="sensor-bar"><i id="ecgBar"></i></div>
         </div>
-        <div class="card" id="maxCard">
+        <div class="card">
           <div class="card-title"><span>OxiTrack MAX30102</span><span class="badge" id="maxBadge">STANDBY</span></div>
           <div class="metric max-val" id="maxValue">Ready to Measure</div>
-          <div class="sensor-bar max-bar"><i id="maxBar"></i></div>
         </div>
       </div>
 
@@ -196,22 +135,16 @@
         <div class="ai-box" id="aiMessage">Waiting for incoming sensor telemetry to generate AI feedback.</div>
       </div>
 
-      <div class="card care-box">
-        <div class="card-title"><span>Clinical & Athletic Guidance</span><span class="badge" id="stateBadge">Ready to Measure</span></div>
-        <p id="careLine1">System is currently in standby mode with no active ECG signal detected.</p>
-        <p id="careLine2">Attach AD8232 electrodes firmly to the skin and keep the fingertip steady on MAX30102.</p>
-        <p id="careLine3">Live triage recommendations and recovery steps will appear once readings stabilize.</p>
+      <div class="card">
+        <div class="card-title"><span>Clinical &amp; Athletic Guidance</span><span class="badge" id="stateBadge">Ready to Measure</span></div>
+        <p id="careLine1">System is in standby mode with no active ECG signal detected.</p>
+        <p id="careLine2">Attach AD8232 electrodes firmly and keep fingertip steady on MAX30102.</p>
+        <p id="careLine3">Triage guidance updates automatically once valid telemetry arrives.</p>
       </div>
 
       <div class="charts">
-        <div class="card">
-          <div class="card-title"><span>ECG Waveform</span></div>
-          <canvas id="ecgChart"></canvas>
-        </div>
-        <div class="card">
-          <div class="card-title"><span>MAX30102 Live Trend</span></div>
-          <canvas id="maxChart"></canvas>
-        </div>
+        <div class="card"><div class="card-title"><span>ECG Waveform</span></div><canvas id="ecgChart"></canvas></div>
+        <div class="card"><div class="card-title"><span>MAX30102 Live Trend</span></div><canvas id="maxChart"></canvas></div>
       </div>
     </div>
 
@@ -223,180 +156,111 @@
 
   <script>
     const RANGES_60 = Array.from({ length: 60 }, (_, i) => {
-      const min = i * 3;
-      const max = min + 3;
-      let tier = "ok", label = "Stable", msg = "Balanced cardiac rhythm with steady athletic recovery.";
-      if (max <= 45) {
-        tier = "crit"; label = "Critical Care Alert";
-        msg = "Markedly low heart rate detected; verify electrode contact or seek immediate medical review if dizzy.";
-      } else if (max < 60) {
-        tier = "warn"; label = "Needs Closer Care";
-        msg = "Heart rate sits below standard resting levels; may reflect endurance conditioning or fatigue.";
-      } else if (max <= 100) {
-        tier = "ok"; label = "Condition Good";
-        msg = "Heart rate is healthy and stable with smooth biometric coordination.";
-      } else if (max <= 135) {
-        tier = "ok"; label = "Moderate Athletic Load";
-        msg = "Elevated rhythm aligns with active warm-up or aerobic training; maintain hydration.";
-      } else if (max <= 165) {
-        tier = "warn"; label = "Needs Closer Care";
-        msg = "High exertion detected; ease workout intensity and monitor steady recovery.";
-      } else {
-        tier = "crit"; label = "High Cardiac Strain";
-        msg = "Extreme heart rate elevation; stop exertion immediately and seek urgent medical assessment.";
-      }
-      return { id: i + 1, min, max, tier, label, msg };
+      const max = (i + 1) * 3;
+      if (max <= 45) return { tier: "crit", label: "Critical Care Alert", msg: "Severe bradycardia detected; verify contacts or seek medical review." };
+      if (max < 60) return { tier: "warn", label: "Needs Closer Care", msg: "Below resting baseline; monitor recovery and fatigue." };
+      if (max <= 100) return { tier: "ok", label: "Condition Good", msg: "Healthy and stable resting heart rate." };
+      if (max <= 135) return { tier: "ok", label: "Moderate Athletic Load", msg: "Elevated rhythm consistent with aerobic training." };
+      if (max <= 165) return { tier: "warn", label: "Needs Closer Care", msg: "High exertion zone; ease intensity and monitor recovery." };
+      return { tier: "crit", label: "High Cardiac Strain", msg: "Extreme heart rate elevation; stop exertion immediately." };
     });
 
     let port = null, reader = null, keepReading = false;
     let bleDevice = null, bleChar = null;
-    let dataTimer = null, lastDataAt = 0, pktCount = 0;
-    let maxLocked = 92, maxGoal = 92, lineBuffer = "";
+    let rxClock = null, lastDataAt = 0, pktCount = 0, lineBuffer = "";
+    let maxLocked = 92, maxGoal = 92;
 
-    const toastEl = document.getElementById("toast");
-    const serialEl = document.getElementById("serialLog");
     const liveDot = document.getElementById("liveDot");
-    const showToast = (txt) => { toastEl.textContent = txt; toastEl.classList.add("show"); };
-    const hideToast = () => toastEl.classList.remove("show");
+    const diagBox = document.getElementById("diagBox");
+    const diagText = document.getElementById("diagText");
+    const lastRxEl = document.getElementById("lastRx");
+    const serialEl = document.getElementById("serialLog");
+
+    function setDiag(mode, statusText, detail) {
+      liveDot.className = "pulse-dot " + mode;
+      diagBox.className = "diag-inner " + (mode === "error" ? "err" : (mode === "live" ? "ok" : ""));
+      document.getElementById("connStatus").textContent = statusText;
+      diagText.textContent = detail;
+    }
 
     const ecgChart = new Chart(document.getElementById("ecgChart"), {
       type: "line",
-      data: { labels: [], datasets: [{ label: "ECG", data: [], borderColor: "#0284c7", borderWidth: 2.2, pointRadius: 0, tension: 0.25 }] },
-      options: { animation: false, responsive: true, plugins: { legend: { display: false } }, scales: { x: { display: false } } }
+      data: { labels: [], datasets: [{ data: [], borderColor: "#0284c7", borderWidth: 2, pointRadius: 0 }] },
+      options: { animation: false, plugins: { legend: { display: false } }, scales: { x: { display: false } } }
     });
-
     const maxChart = new Chart(document.getElementById("maxChart"), {
       type: "line",
-      data: { labels: [], datasets: [{ label: "MAX30102", data: [], borderColor: "#16a34a", borderWidth: 2.2, pointRadius: 0, tension: 0.35 }] },
-      options: { animation: false, responsive: true, plugins: { legend: { display: false } }, scales: { y: { min: 80, max: 100 }, x: { display: false } } }
+      data: { labels: [], datasets: [{ data: [], borderColor: "#16a34a", borderWidth: 2, pointRadius: 0 }] },
+      options: { animation: false, plugins: { legend: { display: false } }, scales: { y: { min: 80, max: 100 }, x: { display: false } } }
     });
 
-    function pushChart(chart, val) {
+    function pushChart(chart, v) {
       chart.data.labels.push("");
-      chart.data.datasets[0].data.push(val);
-      if (chart.data.labels.length > 60) {
-        chart.data.labels.shift();
-        chart.data.datasets[0].data.shift();
-      }
+      chart.data.datasets[0].data.push(v);
+      if (chart.data.labels.length > 60) { chart.data.labels.shift(); chart.data.datasets[0].data.shift(); }
       chart.update();
     }
 
-    function setReadyState(reason = "Ready to Measure") {
-      liveDot.classList.remove("live");
-      document.getElementById("ecgCard").classList.remove("active-glow");
-      document.getElementById("maxCard").classList.remove("active-glow");
+    function setReadyState(label = "Ready to Measure") {
       document.getElementById("ecgValue").textContent = "Ready to Measure";
       document.getElementById("maxValue").textContent = "Ready to Measure";
-      document.getElementById("ecgBar").style.width = "0%";
-      document.getElementById("maxBar").style.width = "0%";
       document.getElementById("ecgBadge").textContent = "READY";
-      document.getElementById("ecgBadge").className = "badge";
       document.getElementById("maxBadge").textContent = "STANDBY";
-      document.getElementById("maxBadge").className = "badge";
       document.getElementById("aiBadge").textContent = "STANDBY";
-      document.getElementById("aiBadge").className = "badge";
-      document.getElementById("stateBadge").textContent = reason;
-      document.getElementById("stateBadge").className = "badge";
-      document.getElementById("aiMessage").textContent = "Ready to Measure — no active ECG signal is detected.";
-      document.getElementById("careLine1").textContent = "System is currently in standby mode with no active ECG signal detected.";
-      document.getElementById("careLine2").textContent = "Attach AD8232 electrodes firmly to the skin and keep the fingertip steady on MAX30102.";
-      document.getElementById("careLine3").textContent = "Live triage recommendations and recovery steps will appear once readings stabilize.";
+      document.getElementById("stateBadge").textContent = label;
+      document.getElementById("aiMessage").textContent = "Ready to Measure — no active ECG signal detected.";
     }
 
-    function settleMaxReading(bpm) {
-      if (bpm >= 58 && bpm <= 102) maxGoal = 96;
-      else if (bpm > 102 && bpm <= 140) maxGoal = 93;
-      else maxGoal = 89;
+    function settleMax(bpm) {
+      maxGoal = (bpm >= 58 && bpm <= 102) ? 96 : (bpm <= 140 ? 93 : 89);
       maxLocked += (maxGoal - maxLocked) * 0.14;
-      const wave = Math.sin(Date.now() / 650) * 1.15;
-      return Math.max(85, Math.min(97, +(maxLocked + wave).toFixed(1)));
+      return Math.max(85, Math.min(97, +(maxLocked + Math.sin(Date.now() / 650) * 1.1).toFixed(1)));
     }
 
     function handleLine(rawLine) {
       const line = rawLine.trim();
       if (!line) return;
       lastDataAt = Date.now();
-      hideToast();
-
       pktCount++;
       document.getElementById("pktCount").textContent = `${pktCount} pkt`;
-      const lines = serialEl.textContent.split("\n");
-      if (lines.length > 250) serialEl.textContent = lines.slice(-200).join("\n");
       serialEl.textContent += line + "\n";
       serialEl.scrollTop = serialEl.scrollHeight;
+      setDiag("live", "CONNECTED — Receiving Packets", `Stream active (${pktCount} packets received).`);
 
-      const map = Object.fromEntries(
-        line.split(",").map(p => {
-          const i = p.indexOf(":");
-          return i > -1 ? [p.slice(0, i).trim(), p.slice(i + 1).trim()] : [p, ""];
-        })
-      );
+      const map = Object.fromEntries(line.split(",").map(p => {
+        const i = p.indexOf(":");
+        return i > -1 ? [p.slice(0, i).trim(), p.slice(i + 1).trim()] : [p, ""];
+      }));
 
-      const loP = Number(map["LO+"] ?? 1);
-      const loM = Number(map["LO-"] ?? 1);
-      const filt = Number(map["FILT"] ?? 0);
-      const bpm = Number(map["BPM"] ?? 0);
+      const loP = Number(map["LO+"] ?? 1), loM = Number(map["LO-"] ?? 1);
+      const filt = Number(map["FILT"] ?? 0), bpm = Number(map["BPM"] ?? 0);
       const st = map["ST"] ?? "LEAD_OFF";
-
-      const ecgActive = (loP === 0 && loM === 0 && st !== "LEAD_OFF" && !Number.isNaN(filt));
-      if (!ecgActive) {
-        setReadyState("Ready to Measure");
-        return;
-      }
+      if (loP !== 0 || loM !== 0 || st === "LEAD_OFF") { setReadyState("Ready to Measure"); return; }
 
       const r = RANGES_60[Math.max(0, Math.min(59, Math.floor(bpm / 3)))];
-      const maxVal = settleMaxReading(bpm || 74);
-
-      liveDot.classList.add("live");
-      document.getElementById("ecgCard").classList.add("active-glow");
-      document.getElementById("maxCard").classList.add("active-glow");
-
+      const maxVal = settleMax(bpm || 74);
       document.getElementById("ecgValue").textContent = `${bpm.toFixed(1)} BPM`;
       document.getElementById("maxValue").textContent = `${maxVal}%`;
-      document.getElementById("ecgBar").style.width = `${Math.max(12, Math.min(100, (bpm / 180) * 100))}%`;
-      document.getElementById("maxBar").style.width = `${Math.max(10, Math.min(100, ((maxVal - 80) / 20) * 100))}%`;
-
       document.getElementById("ecgBadge").textContent = "LIVE";
       document.getElementById("ecgBadge").className = "badge ok";
       document.getElementById("maxBadge").textContent = "MEASURING";
       document.getElementById("maxBadge").className = "badge ok";
       document.getElementById("aiBadge").textContent = r.label;
       document.getElementById("aiBadge").className = `badge ${r.tier}`;
-
-      const stateBadge = document.getElementById("stateBadge");
-      stateBadge.textContent = r.label;
-      stateBadge.className = `badge ${r.tier}`;
-
+      document.getElementById("stateBadge").textContent = r.label;
+      document.getElementById("stateBadge").className = `badge ${r.tier}`;
       document.getElementById("aiMessage").textContent = r.msg;
-
-      if (r.tier === "ok") {
-        document.getElementById("careLine1").textContent = "Biometrics are steady with synchronized ECG and MAX30102 telemetry.";
-        document.getElementById("careLine2").textContent = "Maintain your current rhythm and keep electrodes still for clean waveform capture.";
-        document.getElementById("careLine3").textContent = "Continue hydration and review AI Message updates across your session.";
-      } else if (r.tier === "warn") {
-        document.getElementById("careLine1").textContent = "Readings indicate a shift that benefits from closer care and pacing.";
-        document.getElementById("careLine2").textContent = "Lower workload intensity, sit comfortably, and take slow deep breaths.";
-        document.getElementById("careLine3").textContent = "Re-check sensor placement and consult a clinician if elevated readings continue.";
-      } else {
-        document.getElementById("careLine1").textContent = "Elevated alert: telemetry requires immediate caution and recovery.";
-        document.getElementById("careLine2").textContent = "Stop physical exertion right away and seek medical care if symptoms occur.";
-        document.getElementById("careLine3").textContent = "Keep the Serial Monitor log intact for professional review.";
-      }
-
       pushChart(ecgChart, filt);
       pushChart(maxChart, maxVal);
     }
 
-    function startWatchdog() {
-      clearInterval(dataTimer);
-      dataTimer = setInterval(() => {
-        if (!lastDataAt) {
-          showToast("Connected — waiting for incoming sensor packets...");
-        } else if (Date.now() - lastDataAt > 3500) {
-          showToast("Connection open, waiting for fresh telemetry...");
-          setReadyState("Awaiting Data");
-        }
-      }, 1500);
+    function startRxClock() {
+      clearInterval(rxClock);
+      rxClock = setInterval(() => {
+        if (!lastDataAt) { lastRxEl.textContent = "Last RX: none yet"; return; }
+        const sec = ((Date.now() - lastDataAt) / 1000).toFixed(1);
+        lastRxEl.textContent = `Last RX: ${sec}s ago`;
+      }, 500);
     }
 
     async function readSerialLoop() {
@@ -413,7 +277,8 @@
             lineBuffer = parts.pop() ?? "";
             parts.forEach(handleLine);
           }
-        } catch (_) {
+        } catch (err) {
+          setDiag("error", "READ ERROR", `Serial read stopped: ${err.message}`);
           break;
         } finally {
           reader.releaseLock();
@@ -424,32 +289,29 @@
     document.getElementById("btnBtConnect").addEventListener("click", async () => {
       try {
         if (!("serial" in navigator)) {
-          showToast("Web Serial is unsupported in this browser; try Chrome/Edge or Internal Bluetooth.");
+          setDiag("error", "UNSUPPORTED", "Web Serial not supported in this browser.");
           return;
         }
         const baudRate = Number(document.getElementById("baudSelect").value) || 115200;
-        showToast(`Connecting at ${baudRate} baud...`);
-        document.getElementById("connStatus").textContent = "Connecting...";
+        setDiag("connecting", "OPENING PORT...", "Select the COM port in the browser dialog.");
         port = await navigator.serial.requestPort();
         await port.open({ baudRate });
-        lastDataAt = 0;
-        document.getElementById("connStatus").textContent = `Connected — Serial (${baudRate})`;
-        startWatchdog();
+        const info = port.getInfo?.() || {};
+        setDiag("live", `CONNECTED (${baudRate})`, `Port opened (VID:${info.usbVendorId ?? "-"} PID:${info.usbProductId ?? "-"}). Waiting for lines...`);
+        startRxClock();
         readSerialLoop();
-      } catch (e) {
-        showToast("Connection failed: " + e.message);
-        document.getElementById("connStatus").textContent = "Disconnected";
+      } catch (err) {
+        setDiag("error", "CONNECTION FAILED", `${err.name}: ${err.message}`);
       }
     });
 
     document.getElementById("btnInternalBt").addEventListener("click", async () => {
       try {
         if (!("bluetooth" in navigator)) {
-          showToast("Internal Bluetooth is unsupported here; use Bluetooth Connect.");
+          setDiag("error", "BLE UNSUPPORTED", "Web Bluetooth is unavailable here.");
           return;
         }
-        showToast("Scanning for internal Bluetooth device...");
-        document.getElementById("connStatus").textContent = "Connecting — Internal Bluetooth...";
+        setDiag("connecting", "SCANNING BLE...", "Choose the BLE device from the dialog.");
         bleDevice = await navigator.bluetooth.requestDevice({
           acceptAllDevices: true,
           optionalServices: ["6e400001-b5a3-f393-e0a9-e50e24dcca9e"]
@@ -458,29 +320,24 @@
         const svc = await server.getPrimaryService("6e400001-b5a3-f393-e0a9-e50e24dcca9e");
         bleChar = await svc.getCharacteristic("6e400003-b5a3-f393-e0a9-e50e24dcca9e");
         await bleChar.startNotifications();
-        bleChar.addEventListener("characteristicvaluechanged", (ev) => {
-          handleLine(new TextDecoder().decode(ev.target.value));
-        });
-        lastDataAt = 0;
-        document.getElementById("connStatus").textContent = "Connected — Internal Bluetooth";
-        startWatchdog();
-      } catch (e) {
-        showToast("Internal Bluetooth notice: " + e.message);
-        document.getElementById("connStatus").textContent = "Disconnected";
+        bleChar.addEventListener("characteristicvaluechanged", (ev) => handleLine(new TextDecoder().decode(ev.target.value)));
+        setDiag("live", "CONNECTED (BLE)", `Connected to ${bleDevice.name || "BLE device"}.`);
+        startRxClock();
+      } catch (err) {
+        setDiag("error", "BLE FAILED", `${err.name}: ${err.message}`);
       }
     });
 
     document.getElementById("btnDisconnect").addEventListener("click", async () => {
       keepReading = false;
-      clearInterval(dataTimer);
-      lastDataAt = 0;
-      lineBuffer = "";
+      clearInterval(rxClock);
+      lastDataAt = 0; lineBuffer = "";
       try { if (reader) await reader.cancel(); } catch (_) {}
       try { if (port) await port.close(); } catch (_) {}
       try { if (bleDevice?.gatt?.connected) bleDevice.gatt.disconnect(); } catch (_) {}
       port = null; reader = null; bleDevice = null; bleChar = null;
-      hideToast();
-      document.getElementById("connStatus").textContent = "Disconnected";
+      setDiag("", "IDLE — Disconnected", "Port closed manually.");
+      lastRxEl.textContent = "Last RX: --";
       setReadyState("Disconnected");
     });
 
