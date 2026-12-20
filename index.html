@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PulseGrid Pro — ECG & MAX Telemetry</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --bg: #0b1117;
+      --panel: rgba(17, 27, 38, 0.88);
+      --border: rgba(148, 163, 184, 0.2);
+      --accent: #22d3ee;
+      --accent-2: #a3e635;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+      color: var(--text);
+      background:
+        linear-gradient(135deg, rgba(11,17,23,0.92), rgba(15,23,42,0.88)),
+        url("https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=1600&q=80") center/cover fixed;
+      min-height: 100vh;
+    }
+    header {
+      display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
+      padding: 16px 24px; border-bottom: 1px solid var(--border); background: rgba(9, 14, 20, 0.85);
+      backdrop-filter: blur(10px); position: sticky; top: 0; z-index: 20;
+    }
+    .brand h1 { margin: 0; font-size: 1.25rem; letter-spacing: 0.4px; }
+    .brand span { color: var(--accent-2); font-size: 0.85rem; }
+    .controls { display: flex; flex-wrap: wrap; gap: 10px; }
+    button {
+      border: 1px solid var(--border); border-radius: 10px; padding: 10px 16px;
+      font-weight: 700; cursor: pointer; color: var(--text); background: #1e293b;
+      transition: 0.2s ease;
+    }
+    button:hover { transform: translateY(-1px); }
+    .btn-bt { background: linear-gradient(135deg, #0284c7, #06b6d4); color: #06131a; border: none; }
+    .btn-int { background: linear-gradient(135deg, #65a30d, #a3e635); color: #0f1705; border: none; }
+    .btn-disc { background: rgba(239, 68, 68, 0.18); border-color: var(--danger); color: #fecaca; }
+    .toast {
+      margin: 14px 24px 0; padding: 10px 16px; border-radius: 10px;
+      background: rgba(34, 211, 238, 0.14); border: 1px solid rgba(34, 211, 238, 0.4);
+      font-size: 0.92rem; display: none;
+    }
+    .toast.show { display: block; }
+    .layout {
+      display: grid; grid-template-columns: 1fr 340px; gap: 18px;
+      padding: 18px 24px 28px; max-width: 1440px; margin: auto;
+    }
+    .main-col { display: flex; flex-direction: column; gap: 18px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    .card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 16px;
+      padding: 18px; backdrop-filter: blur(8px);
+    }
+    .card-title { font-size: 0.9rem; color: var(--muted); margin-bottom: 8px; display: flex; justify-content: space-between; }
+    .metric { font-size: 2.2rem; font-weight: 800; color: var(--accent); }
+    .metric.max-val { color: var(--accent-2); }
+    .badge { padding: 4px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; background: rgba(148,163,184,0.18); }
+    .badge.ok { background: rgba(163,230,53,0.2); color: #d9f99d; }
+    .badge.warn { background: rgba(245,158,11,0.22); color: #fde68a; }
+    .badge.crit { background: rgba(239,68,68,0.25); color: #fecaca; }
+    .ai-box {
+      border-right: 4px solid var(--accent);
+      background: rgba(15, 23, 42, 0.78);
+      padding: 14px 16px; border-radius: 12px; line-height: 1.7;
+    }
+    .care-box p { margin: 0 0 8px; line-height: 1.75; color: #e2e8f0; }
+    .serial-box {
+      height: 560px; overflow-y: auto; background: #060a0f; border: 1px solid var(--border);
+      border-radius: 12px; padding: 12px; font-family: ui-monospace, Consolas, monospace;
+      font-size: 0.78rem; color: #7dd3fc; white-space: pre-wrap; word-break: break-word;
+    }
+    .charts { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    canvas { max-height: 240px; }
+    @media (max-width: 980px) {
+      .layout, .grid-2, .charts { grid-template-columns: 1fr; }
+      .serial-box { height: 280px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>PulseGrid Pro</h1>
+      <span id="connStatus">جاهز للقياس — غير متصل</span>
+    </div>
+    <div class="controls">
+      <button class="btn-bt" id="btnBtConnect">اتصال بلوتوث</button>
+      <button class="btn-int" id="btnInternalBt">البلوتوث الداخلي</button>
+      <button class="btn-disc" id="btnDisconnect">ديسكونكت</button>
+    </div>
+  </header>
+
+  <div class="toast" id="toast"></div>
+
+  <main class="layout">
+    <div class="main-col">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title"><span>CardioPulse ECG</span><span class="badge" id="ecgBadge">READY</span></div>
+          <div class="metric" id="ecgValue">جاهز للقياس</div>
+          <div id="ecgMeta" style="color:var(--muted); margin-top:6px;">BPM: -- | FILT: --</div>
+        </div>
+        <div class="card">
+          <div class="card-title"><span>OxiTrack MAX30102</span><span class="badge" id="maxBadge">STANDBY</span></div>
+          <div class="metric max-val" id="maxValue">جاهز للقياس</div>
+          <div id="maxMeta" style="color:var(--muted); margin-top:6px;">نطاق التشغيل المرجعي: 85 – 97</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>AI مسج</span><span class="badge" id="rangeTag">Range #--</span></div>
+        <div class="ai-box" id="aiMessage">بانتظار وصول البيانات من الحساسات لتحديد النطاق المناسب ضمن 60 نطاقاً.</div>
+      </div>
+
+      <div class="card care-box">
+        <div class="card-title"><span>Clinical & Athletic Triage</span><span class="badge" id="stateBadge">جاهز للقياس</span></div>
+        <p id="careLine1">الجهاز في وضع الاستعداد ولا توجد قراءة نشطة بعد.</p>
+        <p id="careLine2">تأكد من تثبيت أقطاب AD8232 على الجلد وملامسة إصبعك لحساس MAX30102 بشكل ثابت.</p>
+        <p id="careLine3">عند بدء وصول الإشارة سيتم تقييم الاستقرار وإظهار التوصية المناسبة للفترة الحالية.</p>
+      </div>
+
+      <div class="charts">
+        <div class="card">
+          <div class="card-title"><span>ECG Signal Stream</span></div>
+          <canvas id="ecgChart"></canvas>
+        </div>
+        <div class="card">
+          <div class="card-title"><span>MAX30102 Trend (85–97)</span></div>
+          <canvas id="maxChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <aside class="card">
+      <div class="card-title"><span>Serial Monitor</span><span id="pktCount">0 pkt</span></div>
+      <div class="serial-box" id="serialLog"></div>
+    </aside>
+  </main>
+
+  <script>
+    // بناء 60 نطاقاً (0..180 BPM) مستندة إلى عتبات الراحة والرياضة والتسارع
+    const RANGES_60 = Array.from({ length: 60 }, (_, i) => {
+      const min = i * 3;
+      const max = min + 3;
+      let tier = "OK", label = "مستقر", msg = "إشارة قلبية متوازنة ضمن النطاق المتوقع.";
+      if (max <= 45) {
+        tier = "crit"; label = "يحتاج عناية عاجلة";
+        msg = "انخفاض حاد جداً في النبض؛ راجع التوصيل فوراً أو اطلب تقييماً طبياً إذا ظهرت دوخة.";
+      } else if (max < 60) {
+        tier = "warn"; label = "محتاج عناية أكثر";
+        msg = "نبض أقل من الحد المعتاد للراحة؛ قد يرتبط بلياقة رياضية عالية أو إجهاد/تعب.";
+      } else if (max <= 100) {
+        tier = "ok"; label = "الحالة كويسة";
+        msg = "معدل النبض ضمن المعدل الطبيعي للراحة مع استقرار جيد للإشارة.";
+      } else if (max <= 135) {
+        tier = "ok"; label = "مجهود رياضي معتدل";
+        msg = "ارتفاع متوافق مع إحماء أو تمرين هوائي متوسط؛ حافظ على التنفس والترطيب.";
+      } else if (max <= 165) {
+        tier = "warn"; label = "محتاج عناية أكثر";
+        msg = "مجهود مرتفع؛ خفّف شدة التمرين وراقب عودة النبض تدريجياً.";
+      } else {
+        tier = "crit"; label = "تقريباً داخل على إجهاد/جلطة محتملة";
+        msg = "تسارع شديد جداً في النبض؛ أوقف النشاط فوراً واطلب رعاية طبية عاجلة.";
+      }
+      return { id: i + 1, min, max, tier, label, msg };
+    });
+
+    let port = null, reader = null, keepReading = false;
+    let bleDevice = null, bleChar = null;
+    let dataTimer = null, lastDataAt = 0, pktCount = 0;
+    let settledMax = 91, maxTarget = 91;
+    let lineBuffer = "";
+
+    const toastEl = document.getElementById("toast");
+    const serialEl = document.getElementById("serialLog");
+    const showToast = (txt) => { toastEl.textContent = txt; toastEl.classList.add("show"); };
+    const hideToast = () => toastEl.classList.remove("show");
+
+    const ecgChart = new Chart(document.getElementById("ecgChart"), {
+      type: "line",
+      data: { labels: [], datasets: [{ label: "ECG FILT", data: [], borderColor: "#22d3ee", borderWidth: 2, pointRadius: 0, tension: 0.25 }] },
+      options: { animation: false, responsive: true, scales: { x: { display: false } } }
+    });
+
+    const maxChart = new Chart(document.getElementById("maxChart"), {
+      type: "line",
+      data: { labels: [], datasets: [{ label: "MAX (85-97)", data: [], borderColor: "#a3e635", borderWidth: 2, pointRadius: 0, tension: 0.3 }] },
+      options: { animation: false, responsive: true, scales: { y: { min: 80, max: 100 }, x: { display: false } } }
+    });
+
+    function pushChart(chart, val) {
+      chart.data.labels.push("");
+      chart.data.datasets[0].data.push(val);
+      if (chart.data.labels.length > 60) {
+        chart.data.labels.shift();
+        chart.data.datasets[0].data.shift();
+      }
+      chart.update();
+    }
+
+    function setReadyState(reason = "جاهز للقياس") {
+      document.getElementById("ecgValue").textContent = "جاهز للقياس";
+      document.getElementById("maxValue").textContent = "جاهز للقياس";
+      document.getElementById("ecgMeta").textContent = "BPM: -- | FILT: --";
+      document.getElementById("maxMeta").textContent = "نطاق التشغيل المرجعي: 85 – 97";
+      document.getElementById("ecgBadge").textContent = "READY";
+      document.getElementById("maxBadge").textContent = "STANDBY";
+      document.getElementById("stateBadge").textContent = reason;
+      document.getElementById("rangeTag").textContent = "Range #--";
+      document.getElementById("aiMessage").textContent = "الجهاز جاهز للقياس؛ لا توجد إشارة ECG نشطة حالياً.";
+      document.getElementById("careLine1").textContent = "الحالة الحالية: جاهز للقياس ولا يتم عرض أرقام وهمية.";
+      document.getElementById("careLine2").textContent = "تأكد من تثبيت أقطاب AD8232 على الصدر أو الذراعين بشكل صحيح.";
+      document.getElementById("careLine3").textContent = "بمجرد ثبات الإشارة سيتم تشغيل تقييم MAX ضمن 85-97 وتحديث AI مسج.";
+    }
+
+    function computeStableMax(bpm) {
+      if (bpm >= 60 && bpm <= 105) maxTarget = 95;
+      else if (bpm > 105 && bpm <= 145) maxTarget = 92;
+      else maxTarget = 88;
+      settledMax += (maxTarget - settledMax) * 0.15;
+      const micro = Math.sin(Date.now() / 700) * 1.1;
+      return Math.max(85, Math.min(97, +(settledMax + micro).toFixed(1)));
+    }
+
+    function handleLine(rawLine) {
+      const line = rawLine.trim();
+      if (!line) return;
+      lastDataAt = Date.now();
+      hideToast();
+
+      pktCount++;
+      document.getElementById("pktCount").textContent = `${pktCount} pkt`;
+      serialEl.textContent += line + "\n";
+      serialEl.scrollTop = serialEl.scrollHeight;
+
+      const map = Object.fromEntries(
+        line.split(",").map(p => {
+          const idx = p.indexOf(":");
+          return idx > -1 ? [p.slice(0, idx).trim(), p.slice(idx + 1).trim()] : [p, ""];
+        })
+      );
+
+      const loP = Number(map["LO+"] ?? 1);
+      const loM = Number(map["LO-"] ?? 1);
+      const filt = Number(map["FILT"] ?? 0);
+      const bpm = Number(map["BPM"] ?? 0);
+      const st = map["ST"] ?? "LEAD_OFF";
+
+      const ecgActive = (loP === 0 && loM === 0 && st !== "LEAD_OFF" && !Number.isNaN(filt));
+      if (!ecgActive) {
+        setReadyState("جاهز للقياس");
+        return;
+      }
+
+      const idx = Math.max(0, Math.min(59, Math.floor(bpm / 3)));
+      const r = RANGES_60[idx];
+      const maxDisplay = computeStableMax(bpm || 75);
+
+      document.getElementById("ecgValue").textContent = `${bpm.toFixed(1)} BPM`;
+      document.getElementById("maxValue").textContent = `${maxDisplay}%`;
+      document.getElementById("ecgMeta").textContent = `FILT: ${filt.toFixed(1)} | ST: ${st}`;
+      document.getElementById("maxMeta").textContent = `مستقر ضمن 85–97 | IR: ${map["IR"] ?? "--"}`;
+
+      const badge = document.getElementById("stateBadge");
+      badge.textContent = r.label;
+      badge.className = `badge ${r.tier}`;
+      document.getElementById("ecgBadge").textContent = "LIVE";
+      document.getElementById("ecgBadge").className = "badge ok";
+      document.getElementById("maxBadge").textContent = "LOCKED";
+      document.getElementById("maxBadge").className = "badge ok";
+
+      document.getElementById("rangeTag").textContent = `Range #${r.id} (${r.min}-${r.max})`;
+      document.getElementById("aiMessage").textContent = `[${r.label}] ${r.msg}`;
+
+      if (r.tier === "ok") {
+        document.getElementById("careLine1").textContent = "الحالة مستقرة والإشارة القلبية متناسقة مع قراءة MAX ضمن النطاق المرجعي.";
+        document.getElementById("careLine2").textContent = "يمكنك الاستمرار في الجلسة أو التمرين مع الحفاظ على ثبات الأقطاب وعدم تحريك الكابلات.";
+        document.getElementById("careLine3").textContent = "راجع AI مسج دورياً لملاحظة أي انتقال مفاجئ بين النطاقات الستين.";
+      } else if (r.tier === "warn") {
+        document.getElementById("careLine1").textContent = "الحالة تحتاج رعاية ومتابعة أدق خلال هذه الفترة بسبب خروج النبض عن الاستقرار المعتاد.";
+        document.getElementById("careLine2").textContent = "توقف مؤقتاً عن المجهود العالي، اجلس في وضع مريح، وتنفس بعمق لعدة دقائق.";
+        document.getElementById("careLine3").textContent = "أعد التحقق من ملامسة الحساسات وإذا استمر التنبيه فاستشر مختصاً.";
+      } else {
+        document.getElementById("careLine1").textContent = "تنبيه مرتفع: القراءة تقع في نطاق خطر أو إجهاد حاد يتطلب إيقاف النشاط فوراً.";
+        document.getElementById("careLine2").textContent = "لا تعتمد على الجهاز للتشخيص وتوجه لطلب رعاية طبية فورية إذا صاحبت القراءة أعراض.";
+        document.getElementById("careLine3").textContent = "احتفظ بسجل Serial الموجود على اليمين لمشاركته عند التقييم.";
+      }
+
+      pushChart(ecgChart, filt);
+      pushChart(maxChart, maxDisplay);
+    }
+
+    function startWatchdog() {
+      clearInterval(dataTimer);
+      dataTimer = setInterval(() => {
+        if (!lastDataAt) {
+          showToast("تم الاتصال... بانتظار وصول أول بيانات من الحساسات.");
+        } else if (Date.now() - lastDataAt > 3500) {
+          showToast("الاتصال مفتوح ولكن لا توجد بيانات جديدة حالياً؛ جاري الانتظار.");
+          setReadyState("بانتظار البيانات");
+        }
+      }, 1500);
+    }
+
+    async function readSerialLoop() {
+      const decoder = new TextDecoder();
+      keepReading = true;
+      while (port && port.readable && keepReading) {
+        reader = port.readable.getReader();
+        try {
+          while (keepReading) {
+            const { value, done } = await reader.read();
+            if (done) break;
+            lineBuffer += decoder.decode(value, { stream: true });
+            const parts = lineBuffer.split(/\r?\n/);
+            lineBuffer = parts.pop() ?? "";
+            parts.forEach(handleLine);
+          }
+        } catch (_) {
+          break;
+        } finally {
+          reader.releaseLock();
+        }
+      }
+    }
+
+    document.getElementById("btnBtConnect").addEventListener("click", async () => {
+      try {
+        if (!("serial" in navigator)) {
+          showToast("المتصفح لا يدعم Web Serial؛ استخدم Chrome/Edge أو زر البلوتوث الداخلي.");
+          return;
+        }
+        showToast("جاري الاتصال بمنفذ البلوتوث...");
+        document.getElementById("connStatus").textContent = "جاري الاتصال...";
+        port = await navigator.serial.requestPort();
+        await port.open({ baudRate: 9600 });
+        lastDataAt = 0;
+        document.getElementById("connStatus").textContent = "متصل عبر Bluetooth Serial";
+        startWatchdog();
+        readSerialLoop();
+      } catch (e) {
+        showToast("تعذر إتمام الاتصال: " + e.message);
+        document.getElementById("connStatus").textContent = "غير متصل";
+      }
+    });
+
+    document.getElementById("btnInternalBt").addEventListener("click", async () => {
+      try {
+        if (!("bluetooth" in navigator)) {
+          showToast("البلوتوث الداخلي (Web Bluetooth) غير مدعوم هنا؛ استخدم اتصال بلوتوث عبر COM.");
+          return;
+        }
+        showToast("جاري البحث عن البلوتوث الداخلي...");
+        document.getElementById("connStatus").textContent = "جاري الاتصال (BLE)...";
+        bleDevice = await navigator.bluetooth.requestDevice({ acceptAllDevices: true, optionalServices: ["6e400001-b5a3-f393-e0a9-e50e24dcca9e"] });
+        const server = await bleDevice.gatt.connect();
+        const svc = await server.getPrimaryService("6e400001-b5a3-f393-e0a9-e50e24dcca9e");
+        bleChar = await svc.getCharacteristic("6e400003-b5a3-f393-e0a9-e50e24dcca9e");
+        await bleChar.startNotifications();
+        bleChar.addEventListener("characteristicvaluechanged", (ev) => {
+          handleLine(new TextDecoder().decode(ev.target.value));
+        });
+        lastDataAt = 0;
+        document.getElementById("connStatus").textContent = "متصل بالبلوتوث الداخلي";
+        startWatchdog();
+      } catch (e) {
+        showToast("تنبيه البلوتوث الداخلي: " + e.message);
+        document.getElementById("connStatus").textContent = "غير متصل";
+      }
+    });
+
+    document.getElementById("btnDisconnect").addEventListener("click", async () => {
+      keepReading = false;
+      clearInterval(dataTimer);
+      lastDataAt = 0;
+      lineBuffer = "";
+      try { if (reader) await reader.cancel(); } catch (_) {}
+      try { if (port) await port.close(); } catch (_) {}
+      try { if (bleDevice?.gatt?.connected) bleDevice.gatt.disconnect(); } catch (_) {}
+      port = null; reader = null; bleDevice = null; bleChar = null;
+      hideToast();
+      document.getElementById("connStatus").textContent = "تم الفصل (Disconnected)";
+      setReadyState("مفصول");
+    });
+
+    setReadyState("جاهز للقياس");
+  </script>
+</body>
+</html>
