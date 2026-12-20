@@ -75,9 +75,9 @@
       letter-spacing: 0.06em; text-transform: uppercase;
       border-left: 4px solid var(--accent-2);
     }
-    .controls { display: flex; flex-wrap: wrap; gap: 10px; }
-    button {
-      border: 1px solid var(--border); border-radius: 11px; padding: 10px 17px;
+    .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    select, button {
+      border: 1px solid var(--border); border-radius: 11px; padding: 10px 15px;
       font-weight: 700; cursor: pointer; background: rgba(255,255,255,0.92); color: var(--text);
       transition: transform 0.16s ease, box-shadow 0.16s ease;
     }
@@ -159,6 +159,10 @@
       </div>
     </div>
     <div class="controls">
+      <select id="baudSelect" aria-label="Baud Rate">
+        <option value="115200" selected>115200 baud</option>
+        <option value="9600">9600 baud</option>
+      </select>
       <button class="btn-bt" id="btnBtConnect">Bluetooth Connect</button>
       <button class="btn-int" id="btnInternalBt">Internal Bluetooth</button>
       <button class="btn-disc" id="btnDisconnect">Disconnect</button>
@@ -316,6 +320,8 @@
 
       pktCount++;
       document.getElementById("pktCount").textContent = `${pktCount} pkt`;
+      const lines = serialEl.textContent.split("\n");
+      if (lines.length > 250) serialEl.textContent = lines.slice(-200).join("\n");
       serialEl.textContent += line + "\n";
       serialEl.scrollTop = serialEl.scrollHeight;
 
@@ -421,12 +427,13 @@
           showToast("Web Serial is unsupported in this browser; try Chrome/Edge or Internal Bluetooth.");
           return;
         }
-        showToast("Connecting to Bluetooth serial port...");
+        const baudRate = Number(document.getElementById("baudSelect").value) || 115200;
+        showToast(`Connecting at ${baudRate} baud...`);
         document.getElementById("connStatus").textContent = "Connecting...";
         port = await navigator.serial.requestPort();
-        await port.open({ baudRate: 9600 });
+        await port.open({ baudRate });
         lastDataAt = 0;
-        document.getElementById("connStatus").textContent = "Connected — Bluetooth Serial";
+        document.getElementById("connStatus").textContent = `Connected — Serial (${baudRate})`;
         startWatchdog();
         readSerialLoop();
       } catch (e) {
