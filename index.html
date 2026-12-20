@@ -26,6 +26,21 @@
         linear-gradient(180deg, rgba(241, 245, 249, 0.42) 0%, rgba(226, 232, 240, 0.62) 100%),
         url("https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=1920&q=85") center/cover fixed;
       min-height: 100vh;
+      position: relative;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background: repeating-linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0.08) 0px,
+        rgba(255, 255, 255, 0.08) 2px,
+        transparent 2px,
+        transparent 96px
+      );
+      z-index: 0;
     }
     header {
       display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: space-between;
@@ -48,8 +63,20 @@
     .btn-bt { background: linear-gradient(135deg, #0284c7, #0ea5e9); color: #fff; border: none; }
     .btn-int { background: linear-gradient(135deg, #15803d, #22c55e); color: #fff; border: none; }
     .btn-disc { background: #fff1f2; border-color: #fecdd3; color: var(--danger); }
-    .diag-bar {
+    .sport-ribbon {
+      position: relative; z-index: 1;
       max-width: 1440px; margin: 14px auto 0; padding: 0 28px;
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+    }
+    .sport-tag {
+      background: rgba(15, 23, 42, 0.82); color: #f8fafc;
+      padding: 6px 14px; border-radius: 999px; font-size: 0.78rem; font-weight: 700;
+      letter-spacing: 0.06em; text-transform: uppercase;
+      border-left: 4px solid var(--accent-2);
+    }
+    .diag-bar {
+      position: relative; z-index: 1;
+      max-width: 1440px; margin: 12px auto 0; padding: 0 28px;
     }
     .diag-inner {
       display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
@@ -60,6 +87,7 @@
     .diag-inner.ok { border-color: rgba(22, 163, 74, 0.45); color: #15803d; }
     .diag-inner.err { border-color: rgba(220, 38, 38, 0.5); color: #b91c1c; background: #fef2f2; }
     .layout {
+      position: relative; z-index: 1;
       display: grid; grid-template-columns: 1fr 340px; gap: 20px;
       padding: 16px 28px 34px; max-width: 1440px; margin: auto;
     }
@@ -69,6 +97,7 @@
       background: var(--panel); border: 1px solid var(--border); border-radius: 18px;
       padding: 20px; backdrop-filter: blur(10px); box-shadow: var(--shadow);
     }
+    .card.active-glow { border-color: rgba(2, 132, 199, 0.48); }
     .card-title {
       font-size: 0.85rem; font-weight: 800; color: var(--muted);
       margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center;
@@ -76,11 +105,27 @@
     }
     .metric { font-size: 2.3rem; font-weight: 900; color: var(--accent); }
     .metric.max-val { color: var(--accent-2); }
+    .sensor-bar {
+      margin-top: 14px; height: 6px; border-radius: 999px; background: rgba(15, 23, 42, 0.10);
+      overflow: hidden;
+    }
+    .sensor-bar > i {
+      display: block; height: 100%; width: 0%; border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent), #38bdf8);
+      transition: width 0.25s ease;
+    }
+    .sensor-bar.max-bar > i { background: linear-gradient(90deg, #16a34a, #4ade80); }
     .badge { padding: 5px 11px; border-radius: 999px; font-size: 0.74rem; font-weight: 800; background: rgba(100,116,139,0.16); color: var(--muted); }
     .badge.ok { background: rgba(22,163,74,0.18); color: #15803d; }
     .badge.warn { background: rgba(217,119,6,0.18); color: #b45309; }
     .badge.crit { background: rgba(220,38,38,0.18); color: #b91c1c; }
-    .ai-box { border-left: 4px solid var(--accent); background: rgba(255,255,255,0.75); padding: 16px; border-radius: 12px; font-weight: 600; }
+    .ai-box {
+      border-left: 4px solid var(--accent);
+      background: rgba(255,255,255,0.75);
+      padding: 16px 18px; border-radius: 12px; font-weight: 600; line-height: 1.75;
+    }
+    .care-box p { margin: 0 0 9px; line-height: 1.7; color: var(--text); font-weight: 500; }
+    .care-box p:last-child { margin-bottom: 0; }
     .serial-box {
       height: 540px; overflow-y: auto; background: rgba(15, 23, 42, 0.94); border-radius: 14px;
       padding: 14px; font-family: ui-monospace, Consolas, monospace; font-size: 0.78rem; color: #38bdf8; white-space: pre-wrap;
@@ -100,7 +145,7 @@
       </div>
     </div>
     <div class="controls">
-      <select id="baudSelect">
+      <select id="baudSelect" aria-label="Baud Rate">
         <option value="115200" selected>115200 baud</option>
         <option value="9600">9600 baud</option>
       </select>
@@ -109,6 +154,11 @@
       <button class="btn-disc" id="btnDisconnect">Disconnect</button>
     </div>
   </header>
+
+  <div class="sport-ribbon">
+    <div class="sport-tag">Athletic Performance & Recovery Telemetry</div>
+    <div class="sport-tag" style="border-left-color: var(--accent);">Real-Time ECG & Oximetry Suite</div>
+  </div>
 
   <div class="diag-bar">
     <div class="diag-inner" id="diagBox">
@@ -120,13 +170,15 @@
   <main class="layout">
     <div class="main-col">
       <div class="grid-2">
-        <div class="card">
+        <div class="card" id="ecgCard">
           <div class="card-title"><span>CardioPulse ECG</span><span class="badge" id="ecgBadge">READY</span></div>
           <div class="metric" id="ecgValue">Ready to Measure</div>
+          <div class="sensor-bar"><i id="ecgBar"></i></div>
         </div>
-        <div class="card">
+        <div class="card" id="maxCard">
           <div class="card-title"><span>OxiTrack MAX30102</span><span class="badge" id="maxBadge">STANDBY</span></div>
           <div class="metric max-val" id="maxValue">Ready to Measure</div>
+          <div class="sensor-bar max-bar"><i id="maxBar"></i></div>
         </div>
       </div>
 
@@ -135,8 +187,8 @@
         <div class="ai-box" id="aiMessage">Waiting for incoming sensor telemetry to generate AI feedback.</div>
       </div>
 
-      <div class="card">
-        <div class="card-title"><span>Clinical &amp; Athletic Guidance</span><span class="badge" id="stateBadge">Ready to Measure</span></div>
+      <div class="card care-box">
+        <div class="card-title"><span>Clinical & Athletic Guidance</span><span class="badge" id="stateBadge">Ready to Measure</span></div>
         <p id="careLine1">System is in standby mode with no active ECG signal detected.</p>
         <p id="careLine2">Attach AD8232 electrodes firmly and keep fingertip steady on MAX30102.</p>
         <p id="careLine3">Triage guidance updates automatically once valid telemetry arrives.</p>
@@ -155,15 +207,85 @@
   </main>
 
   <script>
-    const RANGES_60 = Array.from({ length: 60 }, (_, i) => {
+    // Internal 60-band reference definitions (kept strictly in code, never rendered as ranges)
+    const BANDS_60 = Array.from({ length: 60 }, (_, i) => {
       const max = (i + 1) * 3;
-      if (max <= 45) return { tier: "crit", label: "Critical Care Alert", msg: "Severe bradycardia detected; verify contacts or seek medical review." };
-      if (max < 60) return { tier: "warn", label: "Needs Closer Care", msg: "Below resting baseline; monitor recovery and fatigue." };
-      if (max <= 100) return { tier: "ok", label: "Condition Good", msg: "Healthy and stable resting heart rate." };
-      if (max <= 135) return { tier: "ok", label: "Moderate Athletic Load", msg: "Elevated rhythm consistent with aerobic training." };
-      if (max <= 165) return { tier: "warn", label: "Needs Closer Care", msg: "High exertion zone; ease intensity and monitor recovery." };
-      return { tier: "crit", label: "High Cardiac Strain", msg: "Extreme heart rate elevation; stop exertion immediately." };
+      if (max <= 45) {
+        return {
+          tier: "crit",
+          label: "Early Cardiac Risk Alert",
+          s1: "Markedly low heart rate detected with potential rhythm instability.",
+          s2: "Stop training immediately, sit or lie safely, and check for dizziness or chest discomfort.",
+          s3: "Seek urgent medical evaluation as an early-risk precaution."
+        };
+      }
+      if (max < 60) {
+        return {
+          tier: "warn",
+          label: "Recovery & Watch",
+          s1: "Heart rate is below typical resting values during this check.",
+          s2: "Take a calm recovery pause and avoid sudden sprints or heavy lifts.",
+          s3: "Re-check sensor contact and monitor whether fatigue persists."
+        };
+      }
+      if (max <= 100) {
+        return {
+          tier: "ok",
+          label: "Condition Good",
+          s1: "Resting heart rate is balanced and coordinated with your telemetry.",
+          s2: "This is a good window for mobility drills, light warm-up, or controlled breathing.",
+          s3: "Keep fluid intake steady and watch for any sudden rhythm shifts."
+        };
+      }
+      if (max <= 135) {
+        return {
+          tier: "ok",
+          label: "Moderate Athletic Load",
+          s1: "Elevated heart rate matches active aerobic training or conditioning.",
+          s2: "Maintain an even cadence and pair exertion with nasal or rhythmic breathing.",
+          s3: "Sip water between intervals and track how fast your pulse settles."
+        };
+      }
+      if (max <= 165) {
+        return {
+          tier: "warn",
+          label: "Needs Closer Care",
+          s1: "High exertion zone reached with rising cardiovascular demand.",
+          s2: "Lower intensity now, move to active recovery, and avoid pushing to exhaustion.",
+          s3: "Keep monitoring your pulse for a few minutes and stop if symptoms appear."
+        };
+      }
+      return {
+        tier: "crit",
+        label: "High Strain / Risk Flag",
+        s1: "Extreme heart rate elevation detected relative to safe athletic limits.",
+        s2: "Halt exertion immediately, cool down in a shaded area, and sit upright.",
+        s3: "Treat this as an elevated early-risk signal and pursue urgent medical care if unwell."
+      };
     });
+
+    function buildAiMessage(bpm, riskFlag) {
+      const idx = Math.max(0, Math.min(59, Math.floor(bpm / 3)));
+      const base = BANDS_60[idx];
+      let tier = base.tier;
+      let label = base.label;
+      let s1 = base.s1;
+      let s2 = base.s2;
+      let s3 = base.s3;
+
+      if (riskFlag === "ELEVATED_RISK") {
+        tier = "crit";
+        label = "Early Cardiac Risk Alert";
+        s1 = "Repeated beat-interval or rhythm anomalies flagged an elevated early-risk pattern.";
+        s2 = "Stop all physical effort right now and avoid ignoring tightness, shortness of breath, or numbness.";
+        s3 = "Arrange prompt medical assessment and save the Serial Monitor log for review.";
+      } else if (riskFlag === "WATCH") {
+        if (tier === "ok") tier = "warn";
+        s3 = "A short-term variability spike appeared, so pause briefly before the next set.";
+      }
+
+      return { tier, label, msg: `${s1} ${s2} ${s3}` };
+    }
 
     let port = null, reader = null, keepReading = false;
     let bleDevice = null, bleChar = null;
@@ -185,12 +307,12 @@
 
     const ecgChart = new Chart(document.getElementById("ecgChart"), {
       type: "line",
-      data: { labels: [], datasets: [{ data: [], borderColor: "#0284c7", borderWidth: 2, pointRadius: 0 }] },
+      data: { labels: [], datasets: [{ data: [], borderColor: "#0284c7", borderWidth: 2, pointRadius: 0, tension: 0.25 }] },
       options: { animation: false, plugins: { legend: { display: false } }, scales: { x: { display: false } } }
     });
     const maxChart = new Chart(document.getElementById("maxChart"), {
       type: "line",
-      data: { labels: [], datasets: [{ data: [], borderColor: "#16a34a", borderWidth: 2, pointRadius: 0 }] },
+      data: { labels: [], datasets: [{ data: [], borderColor: "#16a34a", borderWidth: 2, pointRadius: 0, tension: 0.35 }] },
       options: { animation: false, plugins: { legend: { display: false } }, scales: { y: { min: 80, max: 100 }, x: { display: false } } }
     });
 
@@ -202,13 +324,24 @@
     }
 
     function setReadyState(label = "Ready to Measure") {
+      document.getElementById("ecgCard").classList.remove("active-glow");
+      document.getElementById("maxCard").classList.remove("active-glow");
       document.getElementById("ecgValue").textContent = "Ready to Measure";
       document.getElementById("maxValue").textContent = "Ready to Measure";
+      document.getElementById("ecgBar").style.width = "0%";
+      document.getElementById("maxBar").style.width = "0%";
       document.getElementById("ecgBadge").textContent = "READY";
+      document.getElementById("ecgBadge").className = "badge";
       document.getElementById("maxBadge").textContent = "STANDBY";
+      document.getElementById("maxBadge").className = "badge";
       document.getElementById("aiBadge").textContent = "STANDBY";
+      document.getElementById("aiBadge").className = "badge";
       document.getElementById("stateBadge").textContent = label;
+      document.getElementById("stateBadge").className = "badge";
       document.getElementById("aiMessage").textContent = "Ready to Measure — no active ECG signal detected.";
+      document.getElementById("careLine1").textContent = "System is in standby mode with no active ECG signal detected.";
+      document.getElementById("careLine2").textContent = "Attach AD8232 electrodes firmly and keep fingertip steady on MAX30102.";
+      document.getElementById("careLine3").textContent = "Triage guidance updates automatically once valid telemetry arrives.";
     }
 
     function settleMax(bpm) {
@@ -223,6 +356,8 @@
       lastDataAt = Date.now();
       pktCount++;
       document.getElementById("pktCount").textContent = `${pktCount} pkt`;
+      const lines = serialEl.textContent.split("\n");
+      if (lines.length > 250) serialEl.textContent = lines.slice(-200).join("\n");
       serialEl.textContent += line + "\n";
       serialEl.scrollTop = serialEl.scrollHeight;
       setDiag("live", "CONNECTED — Receiving Packets", `Stream active (${pktCount} packets received).`);
@@ -235,12 +370,23 @@
       const loP = Number(map["LO+"] ?? 1), loM = Number(map["LO-"] ?? 1);
       const filt = Number(map["FILT"] ?? 0), bpm = Number(map["BPM"] ?? 0);
       const st = map["ST"] ?? "LEAD_OFF";
-      if (loP !== 0 || loM !== 0 || st === "LEAD_OFF") { setReadyState("Ready to Measure"); return; }
+      const riskFlag = (map["RISK"] ?? "LOW").trim();
 
-      const r = RANGES_60[Math.max(0, Math.min(59, Math.floor(bpm / 3)))];
+      if (loP !== 0 || loM !== 0 || st === "LEAD_OFF" || Number.isNaN(filt)) {
+        setReadyState("Ready to Measure");
+        return;
+      }
+
+      const r = buildAiMessage(bpm || 74, riskFlag);
       const maxVal = settleMax(bpm || 74);
+
+      document.getElementById("ecgCard").classList.add("active-glow");
+      document.getElementById("maxCard").classList.add("active-glow");
       document.getElementById("ecgValue").textContent = `${bpm.toFixed(1)} BPM`;
       document.getElementById("maxValue").textContent = `${maxVal}%`;
+      document.getElementById("ecgBar").style.width = `${Math.max(12, Math.min(100, (bpm / 180) * 100))}%`;
+      document.getElementById("maxBar").style.width = `${Math.max(10, Math.min(100, ((maxVal - 80) / 20) * 100))}%`;
+
       document.getElementById("ecgBadge").textContent = "LIVE";
       document.getElementById("ecgBadge").className = "badge ok";
       document.getElementById("maxBadge").textContent = "MEASURING";
@@ -250,6 +396,21 @@
       document.getElementById("stateBadge").textContent = r.label;
       document.getElementById("stateBadge").className = `badge ${r.tier}`;
       document.getElementById("aiMessage").textContent = r.msg;
+
+      if (r.tier === "ok") {
+        document.getElementById("careLine1").textContent = "Biometrics are steady with synchronized ECG and MAX30102 telemetry.";
+        document.getElementById("careLine2").textContent = "Maintain your current rhythm and keep electrodes still for clean waveform capture.";
+        document.getElementById("careLine3").textContent = "Continue hydration and review AI Message updates across your session.";
+      } else if (r.tier === "warn") {
+        document.getElementById("careLine1").textContent = "Readings indicate a shift that benefits from closer care and pacing.";
+        document.getElementById("careLine2").textContent = "Lower workload intensity, sit comfortably, and take slow deep breaths.";
+        document.getElementById("careLine3").textContent = "Re-check sensor placement and consult a clinician if elevated readings continue.";
+      } else {
+        document.getElementById("careLine1").textContent = "Elevated early-risk alert: telemetry requires immediate caution and recovery.";
+        document.getElementById("careLine2").textContent = "Stop physical exertion right away and seek medical care if symptoms occur.";
+        document.getElementById("careLine3").textContent = "Keep the Serial Monitor log intact for professional review.";
+      }
+
       pushChart(ecgChart, filt);
       pushChart(maxChart, maxVal);
     }
