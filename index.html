@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PulseGrid Pro — Live Athletic Biometrics</title>
+  <title>RythmIQ — Prediction of Heart Attack of Old People</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
     :root {
@@ -23,8 +23,8 @@
       font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
       color: var(--text);
       background:
-        linear-gradient(180deg, rgba(241, 245, 249, 0.42) 0%, rgba(226, 232, 240, 0.62) 100%),
-        url("https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=1920&q=85") center/cover fixed;
+        linear-gradient(180deg, rgba(244, 247, 251, 0.45) 0%, rgba(226, 232, 240, 0.62) 100%),
+        url("https://images.unsplash.com/photo-1581579438747-1dc8d17bbce4?auto=format&fit=crop&w=1920&q=85") center/cover fixed;
       min-height: 100vh;
       position: relative;
     }
@@ -35,8 +35,8 @@
       pointer-events: none;
       background: repeating-linear-gradient(
         90deg,
-        rgba(255, 255, 255, 0.08) 0px,
-        rgba(255, 255, 255, 0.08) 2px,
+        rgba(255, 255, 255, 0.07) 0px,
+        rgba(255, 255, 255, 0.07) 2px,
         transparent 2px,
         transparent 96px
       );
@@ -63,12 +63,12 @@
     .btn-bt { background: linear-gradient(135deg, #0284c7, #0ea5e9); color: #fff; border: none; }
     .btn-int { background: linear-gradient(135deg, #15803d, #22c55e); color: #fff; border: none; }
     .btn-disc { background: #fff1f2; border-color: #fecdd3; color: var(--danger); }
-    .sport-ribbon {
+    .care-ribbon {
       position: relative; z-index: 1;
       max-width: 1440px; margin: 14px auto 0; padding: 0 28px;
       display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
     }
-    .sport-tag {
+    .care-tag {
       background: rgba(15, 23, 42, 0.82); color: #f8fafc;
       padding: 6px 14px; border-radius: 999px; font-size: 0.78rem; font-weight: 700;
       letter-spacing: 0.06em; text-transform: uppercase;
@@ -140,7 +140,7 @@
     <div class="brand">
       <div class="pulse-dot" id="liveDot"></div>
       <div>
-        <h1>PulseGrid Pro</h1>
+        <h1>RythmIQ</h1>
         <span id="connStatus">IDLE — Disconnected</span>
       </div>
     </div>
@@ -155,9 +155,9 @@
     </div>
   </header>
 
-  <div class="sport-ribbon">
-    <div class="sport-tag">Athletic Performance & Recovery Telemetry</div>
-    <div class="sport-tag" style="border-left-color: var(--accent);">Real-Time ECG & Oximetry Suite</div>
+  <div class="care-ribbon">
+    <div class="care-tag">Prediction of Heart Attack of Old People</div>
+    <div class="care-tag" style="border-left-color: var(--accent);">Real-Time ECG & Oximetry Suite</div>
   </div>
 
   <div class="diag-bar">
@@ -188,7 +188,7 @@
       </div>
 
       <div class="card care-box">
-        <div class="card-title"><span>Clinical & Athletic Guidance</span><span class="badge" id="stateBadge">Ready to Measure</span></div>
+        <div class="card-title"><span>Clinical & Senior Care Guidance</span><span class="badge" id="stateBadge">Ready to Measure</span></div>
         <p id="careLine1">System is in standby mode with no active ECG signal detected.</p>
         <p id="careLine2">Attach AD8232 electrodes firmly and keep fingertip steady on MAX30102.</p>
         <p id="careLine3">Triage guidance updates automatically once valid telemetry arrives.</p>
@@ -215,7 +215,7 @@
           tier: "crit",
           label: "Early Cardiac Risk Alert",
           s1: "Markedly low heart rate detected with potential rhythm instability.",
-          s2: "Stop training immediately, sit or lie safely, and check for dizziness or chest discomfort.",
+          s2: "Stop any movement immediately, sit or lie safely, and check for dizziness or chest discomfort.",
           s3: "Seek urgent medical evaluation as an early-risk precaution."
         };
       }
@@ -224,7 +224,7 @@
           tier: "warn",
           label: "Recovery & Watch",
           s1: "Heart rate is below typical resting values during this check.",
-          s2: "Take a calm recovery pause and avoid sudden sprints or heavy lifts.",
+          s2: "Take a calm rest pause and avoid sudden standing or exertion.",
           s3: "Re-check sensor contact and monitor whether fatigue persists."
         };
       }
@@ -233,33 +233,33 @@
           tier: "ok",
           label: "Condition Good",
           s1: "Resting heart rate is balanced and coordinated with your telemetry.",
-          s2: "This is a good window for mobility drills, light warm-up, or controlled breathing.",
+          s2: "This is a steady window for calm seated rest, gentle mobility, or controlled breathing.",
           s3: "Keep fluid intake steady and watch for any sudden rhythm shifts."
         };
       }
       if (max <= 135) {
         return {
           tier: "ok",
-          label: "Moderate Athletic Load",
-          s1: "Elevated heart rate matches active aerobic training or conditioning.",
-          s2: "Maintain an even cadence and pair exertion with nasal or rhythmic breathing.",
-          s3: "Sip water between intervals and track how fast your pulse settles."
+          label: "Moderate Load",
+          s1: "Elevated heart rate matches light activity or conditioning.",
+          s2: "Maintain an even pace and pair movement with calm, rhythmic breathing.",
+          s3: "Sip water and track how smoothly the pulse settles."
         };
       }
       if (max <= 165) {
         return {
           tier: "warn",
           label: "Needs Closer Care",
-          s1: "High exertion zone reached with rising cardiovascular demand.",
-          s2: "Lower intensity now, move to active recovery, and avoid pushing to exhaustion.",
-          s3: "Keep monitoring your pulse for a few minutes and stop if symptoms appear."
+          s1: "Elevated heart-rate zone reached with rising cardiovascular demand.",
+          s2: "Lower activity now, move to seated rest, and avoid pushing further.",
+          s3: "Keep monitoring for a few minutes and seek care if symptoms appear."
         };
       }
       return {
         tier: "crit",
         label: "High Strain / Risk Flag",
-        s1: "Extreme heart rate elevation detected relative to safe athletic limits.",
-        s2: "Halt exertion immediately, cool down in a shaded area, and sit upright.",
+        s1: "Extreme heart rate elevation detected relative to safe limits.",
+        s2: "Halt activity immediately, cool down comfortably, and sit upright.",
         s3: "Treat this as an elevated early-risk signal and pursue urgent medical care if unwell."
       };
     });
@@ -281,7 +281,7 @@
         s3 = "Arrange prompt medical assessment and save the Serial Monitor log for review.";
       } else if (riskFlag === "WATCH") {
         if (tier === "ok") tier = "warn";
-        s3 = "A short-term variability spike appeared, so pause briefly before the next set.";
+        s3 = "A short-term variability spike appeared, so pause briefly before continuing.";
       }
 
       return { tier, label, msg: `${s1} ${s2} ${s3}` };
@@ -399,16 +399,16 @@
 
       if (r.tier === "ok") {
         document.getElementById("careLine1").textContent = "Biometrics are steady with synchronized ECG and MAX30102 telemetry.";
-        document.getElementById("careLine2").textContent = "Maintain your current rhythm and keep electrodes still for clean waveform capture.";
-        document.getElementById("careLine3").textContent = "Continue hydration and review AI Message updates across your session.";
+        document.getElementById("careLine2").textContent = "Keep electrodes still for clean waveform capture and avoid abrupt posture changes.";
+        document.getElementById("careLine3").textContent = "Continue hydration and review AI Message updates across monitoring.";
       } else if (r.tier === "warn") {
-        document.getElementById("careLine1").textContent = "Readings indicate a shift that benefits from closer care and pacing.";
-        document.getElementById("careLine2").textContent = "Lower workload intensity, sit comfortably, and take slow deep breaths.";
+        document.getElementById("careLine1").textContent = "Readings indicate a shift that benefits from closer care and rest.";
+        document.getElementById("careLine2").textContent = "Move to seated comfort and take slow, steady breaths.";
         document.getElementById("careLine3").textContent = "Re-check sensor placement and consult a clinician if elevated readings continue.";
       } else {
-        document.getElementById("careLine1").textContent = "Elevated early-risk alert: telemetry requires immediate caution and recovery.";
-        document.getElementById("careLine2").textContent = "Stop physical exertion right away and seek medical care if symptoms occur.";
-        document.getElementById("careLine3").textContent = "Keep the Serial Monitor log intact for professional review.";
+        document.getElementById("careLine1").textContent = "Elevated early-risk alert: telemetry requires immediate caution and care.";
+        document.getElementById("careLine2").textContent = "Stop all activity immediately and seek urgent medical evaluation if symptomatic.";
+        document.getElementById("careLine3").textContent = "Keep the Serial Monitor log intact for clinical review.";
       }
 
       pushChart(ecgChart, filt);
